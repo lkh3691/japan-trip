@@ -384,6 +384,8 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script type="module" src="app.js"></script>
+<!-- app.js가 실패해도 빈 화면에 갇히지 않게 -->
+<script>setTimeout(() => document.body.classList.remove("booting"), 5000);</script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
