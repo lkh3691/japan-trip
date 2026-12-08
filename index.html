@@ -281,6 +281,10 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
   .sub .over{color:#FF9F0A}
 }
 .gnb{border-bottom:1px solid var(--line)}
+.hero .trip-sub{margin:-6px 0 18px;padding-bottom:12px;border-bottom:1px solid rgba(127,127,127,.3);font-size:13.5px;gap:6px 14px;color:inherit}
+.hero .trip-sub .who{color:inherit;font-weight:600}
+.hero .trip-sub .who+.who{margin-left:-4px}
+.hero .trip-sub>span:not(.who):last-child{margin-left:auto}
 </style>
 </head>
 <body>
@@ -302,15 +306,15 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
 <div class="wrap">
   <div class="grid">
     <div class="side">
-      <p class="trip-sub" id="tripSub"></p>
       <section class="tile hero" aria-labelledby="totalLabel">
+        <p class="trip-sub" id="tripSub"></p>
         <h2 id="totalLabel" style="margin:0;font-size:13px;color:var(--ink-2);font-weight:500">총 지출</h2>
         <p class="total display num" id="total">0원</p>
         <p class="sub num" id="totalYen" style="margin:2px 0 18px"></p>
         <div class="stats" id="stats" style="margin:0"></div>
       </section>
       <section class="card tile" aria-labelledby="cardLabel">
-        <h2 id="cardLabel">카드별 혜택</h2>
+        <h2 id="cardLabel">카드별 결제액</h2>
         <ul class="cards" id="cards"></ul>
       </section>
       <section class="card tile" aria-labelledby="sumLabel">
