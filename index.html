@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>일본여행 가계부</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="일본여행">
+<meta name="theme-color" content="#1D1D1F">
+<style>
+:root{
+  --bg:#FFFFFF; --tile:#F5F5F7; --raised:#FFFFFF; --field:#F5F5F7; --ink:#1D1D1F; --ink-2:#86868B; --line:#E5E5EA;
+  --sheet:#FFFFFF; --seg-on:#FFFFFF;
+  --accent:#0071E3; --on-accent:#FFFFFF; --accent-soft:rgba(0,113,227,.1);
+  --p0:#30A2BC; --p0-soft:rgba(48,162,188,.14); --p1:#F08A00; --p1-soft:rgba(255,149,0,.15);
+  --good:#248A3D; --bad:#D70015; --bad-soft:rgba(255,59,48,.1);
+  --shadow:0 4px 30px rgba(0,0,0,.03); --thumb:0 1px 3px rgba(0,0,0,.08), 0 1px 1px rgba(0,0,0,.04);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --tile:#1C1C1E; --raised:#2C2C2E; --field:#2C2C2E; --ink:#F5F5F7; --ink-2:#8E8E93; --line:#38383A;
+    --sheet:#1C1C1E; --seg-on:#636366;
+    --accent:#2997FF; --on-accent:#FFFFFF; --accent-soft:rgba(41,151,255,.16);
+    --p0:#40C8E0; --p0-soft:rgba(64,200,224,.18); --p1:#FF9F0A; --p1-soft:rgba(255,159,10,.18);
+    --good:#30D158; --bad:#FF453A; --bad-soft:rgba(255,69,58,.16);
+    --shadow:0 4px 30px rgba(0,0,0,.3); --thumb:0 1px 3px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --tile:#1C1C1E; --raised:#2C2C2E; --field:#2C2C2E; --ink:#F5F5F7; --ink-2:#8E8E93; --line:#38383A;
+  --sheet:#1C1C1E; --seg-on:#636366;
+    --accent:#2997FF; --on-accent:#FFFFFF; --accent-soft:rgba(41,151,255,.16);
+  --p0:#40C8E0; --p0-soft:rgba(64,200,224,.18); --p1:#FF9F0A; --p1-soft:rgba(255,159,10,.18);
+  --good:#30D158; --bad:#FF453A; --bad-soft:rgba(255,69,58,.16);
+  --shadow:0 4px 30px rgba(0,0,0,.3); --thumb:0 1px 3px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",Roboto,"Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:16px;line-height:1.5;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums}
+.display{font-weight:700;letter-spacing:-.022em;line-height:1.1}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px;box-shadow:0 0 0 1px var(--accent);border-radius:12px}
+
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 140px}
+.gnb{position:fixed;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px);z-index:30;background:rgba(29,29,31,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:rgba(255,255,255,.8)}
+/* 홈 화면 앱: iOS가 맨 위 가장자리를 흐리게 처리해서, 로고·글자를 흐림 영역 아래로 내림 */
+body{padding-top:calc(52px + env(safe-area-inset-top,0px))}
+/* 홈 화면 앱 상단 여백: 이 숫자 하나만 바꾸면 돼요 */
+:root{--app-top-extra:0px}
+@media (display-mode: standalone){
+  .gnb{padding-top:calc(env(safe-area-inset-top,0px) + var(--app-top-extra))}
+  body{padding-top:calc(52px + env(safe-area-inset-top,0px) + var(--app-top-extra))}
+  .status-tint{display:block}
+}
+/* iOS 홈 앱: 맨 위 4px 안에 있는 폭 80% 이상·높이 6px 이상의 고정 단색 요소 색을 상태 표시줄 색으로 씀 */
+.status-tint{display:none;position:fixed;top:0;left:0;right:0;height:max(8px,env(safe-area-inset-top,0px));background:#1D1D1F;z-index:31;pointer-events:none}
+.gnb-in{max-width:1080px;margin:0 auto;height:52px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-logo{height:26px;width:auto;flex:none;display:block;opacity:.8}
+.gnb-title{margin:0;font-size:19px;font-weight:600;letter-spacing:-.022em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gnb .icon-btn{background:transparent;color:rgba(255,255,255,.8);height:34px;min-width:34px;font-size:13.5px}
+.gnb .icon-btn:hover{background:rgba(255,255,255,.14)}
+.trip-sub{color:var(--ink-2);margin:0 0 24px;font-size:15px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.trip-sub .who{color:var(--ink);font-weight:500}
+.av{width:var(--s,20px);height:var(--s,20px);border-radius:50%;object-fit:cover;flex:none;display:inline-block;border:1.5px solid var(--pc);background:var(--line)}
+.a0{--pc:var(--p0)} .a1{--pc:var(--p1)}
+.who{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.d0{background:var(--p0)} .d1{background:var(--p1)}
+.head-actions{display:flex;gap:8px;flex:none}
+.icon-btn{border:0;background:var(--tile);border-radius:999px;height:38px;min-width:38px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);font-size:14.5px;font-weight:500}
+.icon-btn:hover{background:var(--line)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn[hidden]{display:none}
+.sync{font-size:13px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.sync i{width:6px;height:6px;border-radius:50%;background:var(--ink-2)}
+.sync.ok i{background:var(--good)} .sync.warn i{background:var(--bad)}
+
+.grid{display:grid;gap:24px}
+@media (min-width:900px){ .grid{grid-template-columns:400px minmax(0,1fr);gap:40px;align-items:start} .side{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));padding-top:20px;margin-top:-20px;max-height:calc(100vh - 76px - env(safe-area-inset-top,0px));overflow-y:auto;scrollbar-width:none} .side::-webkit-scrollbar{display:none} }
+
+.tile{background:var(--tile);border-radius:22px;padding:28px 24px}
+.settle.tile{padding:20px}
+.trip-sub{margin:0 0 26px}
+.grid{margin-top:0}
+.settle.tile{position:relative}
+.boogi-wrap{position:absolute;right:16px;bottom:100%;width:84px;height:80px;overflow:hidden;display:flex;align-items:flex-end;pointer-events:none}
+.boogi{border:0;background:none;padding:0;line-height:0;cursor:pointer;transform-origin:50% 100%;pointer-events:auto;margin-bottom:-1px}
+.boogi img{width:84px;height:auto;display:block;pointer-events:none}
+.boogi:focus-visible{outline-offset:-4px}
+.bubble{position:absolute;right:104px;bottom:calc(100% + 22px);z-index:25;background:var(--ink);color:var(--bg);font-size:13.5px;line-height:1.4;font-weight:500;padding:8px 12px;border-radius:12px;white-space:nowrap;opacity:0;translate:0 4px;pointer-events:none;transition:opacity .2s,translate .2s;box-shadow:0 4px 30px rgba(0,0,0,.12)}
+.bubble::after{content:"";position:absolute;right:-5px;bottom:10px;border:6px solid transparent;border-left-color:var(--ink);border-right:0}
+.bubble.on{opacity:1;translate:0 0}
+@media (max-width:520px){ .trip-sub{margin-bottom:24px} .boogi-wrap{right:10px;width:72px;height:68px} .boogi img{width:72px} .bubble{right:86px;bottom:calc(100% + 18px);max-width:calc(100% - 120px);white-space:normal} }
+@media (prefers-reduced-motion:no-preference){
+  .boogi{animation:peek .8s cubic-bezier(.3,1.35,.5,1) .4s both}
+  .boogi.hop{animation:hop .7s ease-out}
+}
+@keyframes peek{from{transform:translateY(100%)}to{transform:none}}
+@keyframes hop{0%{transform:none}30%{transform:translateY(60%)}60%{transform:translateY(-8px)}100%{transform:none}}
+.settle .label{color:var(--ink-2);font-size:13px;margin:0;font-weight:500}
+.sum-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.settle .flow{font-size:15.5px;margin:0;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;font-weight:600;letter-spacing:-.022em;min-width:0}
+.settle .flow .who{gap:5px}
+.settle .flow .arrow{color:var(--ink-2);font-weight:400}
+.settle .amount{font-size:30px;margin:0;white-space:nowrap}
+.settle .amount small{font-size:18px;margin-left:2px;font-weight:600}
+.settle-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:16px}
+.settle-actions:empty{display:none}
+.act{height:44px;border:0;border-radius:12px;font-size:15px;font-weight:600;letter-spacing:-.011em}
+.act.primary{background:var(--accent);color:var(--on-accent)}
+.act.secondary{background:var(--accent-soft);color:var(--accent)}
+.act:hover{filter:brightness(1.06)}
+.pill-btn{border:0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;background:var(--raised);color:var(--accent);box-shadow:var(--shadow)}
+.pill-btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.pill-btn:hover{filter:brightness(1.05)}
+.ledger table{width:100%;border-collapse:collapse;font-size:14px}
+.ledger th{font-weight:500;color:var(--ink-2);text-align:right;padding:0 0 6px;font-size:12px}
+.ledger th:first-child{text-align:left}
+.ledger td{padding:8px 0;text-align:right;border-top:1px solid var(--line)}
+.ledger td:first-child{text-align:left}
+.ledger .neg{color:var(--bad)} .ledger .pos{color:var(--good)}
+
+.card{margin-top:24px}
+.card h2{font-size:20px;margin:0 0 18px;font-weight:700;letter-spacing:-.022em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat b{display:block;font-size:20px;font-weight:600;letter-spacing:-.022em}
+.stat span{font-size:13px;color:var(--ink-2)}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);gap:2px}
+.stack i{display:block;height:100%}
+.legend{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend li span:last-child{margin-left:auto;color:var(--ink-2)}
+.sw{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* date segmented control */
+.grid>*{min-width:0}
+.tabs-wrap{position:relative;max-width:100%;width:max-content}
+.tabs-wrap::before,.tabs-wrap::after{content:"";position:absolute;top:0;bottom:0;width:28px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+.tabs-wrap::before{left:0;border-radius:12px 0 0 12px;background:linear-gradient(90deg,var(--tile),transparent)}
+.tabs-wrap::after{right:0;border-radius:0 12px 12px 0;background:linear-gradient(270deg,var(--tile),transparent)}
+.tabs-wrap.more-l::before,.tabs-wrap.more-r::after{opacity:1}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:3px;background:var(--tile);border-radius:12px;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;border-radius:9px;padding:7px 14px;flex:none;white-space:nowrap;font-size:14px;font-weight:500;color:var(--ink)}
+.tab[aria-pressed="true"]{background:var(--seg-on);box-shadow:var(--thumb);font-weight:600}
+.day{margin-top:32px}
+.day-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.day-h h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.022em}
+.day-h span{color:var(--ink-2);font-size:15px}
+.items{background:var(--tile);border-radius:18px;overflow:hidden}
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;padding:0 18px;position:relative}
+.item:hover{background:var(--line)}
+.item+.item::before{content:"";position:absolute;left:66px;right:0;top:0;border-top:1px solid var(--line)}
+.ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;flex:none}
+.meta{flex:1;min-width:0;padding:13px 0}
+.meta .t{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .s{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:13px;color:var(--ink-2);margin-top:2px}
+.amt{text-align:right;flex:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-left:6px}
+.pill{display:inline-flex;align-items:center;gap:5px}
+.tag{border-radius:6px;padding:0 7px;font-size:12px;line-height:20px;font-weight:500}
+.tag.solo{background:var(--p1-soft);color:var(--ink)} .tag.solo.o0{background:var(--p0-soft)}
+.tag.missing{background:var(--bad-soft);color:var(--bad)}
+.tag.xfer{background:var(--accent-soft);color:var(--accent)}
+.amt b{display:block;font-weight:600}
+.amt s{font-size:12.5px;color:var(--ink-2)}
+.empty{text-align:center;padding:48px 24px;color:var(--ink-2)}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px;letter-spacing:-.022em}
+
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:20;
+  background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:15px 28px;font-size:17px;font-weight:600;
+  box-shadow:0 8px 30px rgba(0,113,227,.28);display:flex;align-items:center;gap:8px}
+.fab svg{width:18px;height:18px}
+.fab[hidden]{display:none}
+
+.notice{background:var(--tile);color:var(--ink);font-size:14px;line-height:1.5;text-align:center;padding:14px 20px}
+.notice p{max-width:760px;margin:0 auto}
+.notice+.notice{border-top:1px solid var(--line)}
+.notice-link{border:0;background:none;padding:0;color:var(--accent);font-size:inherit;white-space:nowrap}
+.notice-link:hover{text-decoration:underline}
+
+/* sheet */
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:none;max-height:none;width:100%;height:100%;margin:0}
+dialog::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;background:var(--sheet);border-radius:22px 22px 0 0;
+  max-height:calc(100% - 24px - env(safe-area-inset-top,0px));overflow:auto;padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 30px rgba(0,0,0,.08)}
+@media (min-width:640px){ .sheet{bottom:50%;transform:translateY(50%);border-radius:22px;max-height:88%;padding-top:24px} .grab{display:none} }
+@media (prefers-reduced-motion:no-preference){ dialog[open] .sheet{animation:up .28s cubic-bezier(.2,.8,.2,1)} }
+@keyframes up{from{translate:0 28px;opacity:.5}to{translate:0 0;opacity:1}}
+.grab{position:relative;height:24px;margin:-10px -22px 6px;cursor:grab;touch-action:none}
+.grab::before{content:"";position:absolute;left:50%;top:9px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}
+.sheet h2{touch-action:none}
+.sheet h2:focus,.sheet h2:focus-visible{outline:none;box-shadow:none}
+.sheet h2{font-size:26px;margin:0 0 22px}
+.field{margin-bottom:18px}
+.field>label,.field>.lbl{display:block;font-size:13px;color:var(--ink-2);margin-bottom:7px;font-weight:500}
+.inp{width:100%;min-width:0;height:48px;border:0;background:var(--field);border-radius:12px;padding:0 14px;font-size:16px;display:block}
+input[type="date"].inp{-webkit-appearance:none;appearance:none;line-height:48px;text-align:left}
+input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
+.two>*{min-width:0}
+.rate-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+@media (max-width:520px){ #expenseFields .two{grid-template-columns:1fr;gap:0} }
+.inp:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft),0 0 0 1px var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.amount-wrap{position:relative}
+.amount-wrap .inp{padding-right:38px;font-size:20px;font-weight:600;letter-spacing:-.022em}
+.amount-wrap span{position:absolute;right:14px;top:50%;translate:0 -50%;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--field);border-radius:999px;height:36px;padding:0 14px;font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:var(--field);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:9px;height:42px;padding:0 8px;font-size:14.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px}
+.seg button[aria-pressed="true"]{background:var(--seg-on);box-shadow:var(--thumb);font-weight:600}
+.preview{background:var(--accent-soft);border-radius:12px;padding:13px 16px;font-size:14.5px;margin:6px 0 20px}
+.preview b{font-weight:600}
+.actions{display:flex;gap:10px}
+.btn{border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--on-accent);flex:1}
+.btn.plain{background:var(--field);color:var(--ink)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--bad);font-size:14px;margin:-6px 0 14px}
+.err:empty{display:none}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));translate:-50% 0;background:rgba(29,29,31,.92);color:#F5F5F7;
+  padding:11px 18px;border-radius:12px;font-size:14.5px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.toast.on{opacity:1}
+@media (max-width:520px){ .settle .amount{font-size:28px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.cards .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cards .name{font-weight:600;font-size:15px}
+.cards .spent{font-weight:700;font-size:17px;white-space:nowrap}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:8px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.bar.done i{background:var(--good)} .bar.over i{background:var(--bad)}
+.bar s{position:absolute;top:0;bottom:0;width:2px;background:var(--sheet)}
+.sub{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sub .done{color:var(--good)} .sub .over{color:var(--bad)}
+.benefit{font-size:12px;font-weight:500;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 7px;margin-left:6px;white-space:nowrap}
+.total{margin:4px 0 0;font-size:30px}
+.amt small{display:block;font-size:12.5px;color:var(--ink-2)}
+.set-card{margin-bottom:14px}
+.set-card b{display:block;font-size:14px;margin-bottom:6px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.three label{font-size:12px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="status-tint" aria-hidden="true"></div>
+<nav class="gnb" aria-label="여행">
+  <div class="gnb-in">
+    <div class="brand"><h1 class="gnb-title" id="tripTitle">일본여행</h1></div>
+    <div class="head-actions">
+      <button class="icon-btn" id="exportBtn" aria-label="엑셀 파일로 내보내기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>엑셀
+      </button>
+      <button class="icon-btn" id="openSettings" aria-label="여행 정보 수정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+    </button>
+    </div>
+  </div>
+</nav>
+<div id="notice"></div>
+<div class="wrap">
+  <div class="grid">
+    <div class="side">
+      <p class="trip-sub" id="tripSub"></p>
+      <section class="tile" aria-labelledby="totalLabel">
+        <h2 id="totalLabel" style="margin:0;font-size:13px;color:var(--ink-2);font-weight:500">총 지출</h2>
+        <p class="total display num" id="total">0원</p>
+        <p class="sub num" id="totalYen" style="margin:2px 0 18px"></p>
+        <div class="stats" id="stats" style="margin:0"></div>
+      </section>
+      <section class="card tile" aria-labelledby="cardLabel">
+        <h2 id="cardLabel">카드별 혜택</h2>
+        <ul class="cards" id="cards"></ul>
+      </section>
+      <section class="card tile" aria-labelledby="sumLabel">
+        <h2 id="sumLabel">어디에 썼나</h2>
+        <div class="stack" id="stack" role="img" aria-label="분류별 지출 비율"></div>
+        <ul class="legend" id="legend"></ul>
+      </section>
+    </div>
+    <main>
+      <div class="tabs-wrap" id="tabsWrap"><div class="tabs" id="tabs" role="toolbar" aria-label="날짜 선택"></div></div>
+      <div id="list"></div>
+    </main>
+  </div>
+</div>
+
+<button class="fab" id="addBtn" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  지출 추가
+</button>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <form class="sheet" id="form" method="dialog" novalidate>
+    <div class="grab"></div>
+    <h2 class="display" id="sheetTitle" tabindex="-1" autofocus style="outline:none">지출 추가</h2>
+    <div id="expenseFields">
+      <div class="two">
+        <div class="field"><label for="fTitle">어디서</label><input class="inp" id="fTitle" placeholder="예: 이치란 라멘" autocomplete="off" maxlength="40"></div>
+        <div class="field"><label for="fDate">날짜</label><input class="inp" type="date" id="fDate" required></div>
+      </div>
+      <div class="field"><span class="lbl">분류</span><div class="chips" id="fCat"></div></div>
+    </div>
+    <div class="two" style="grid-template-columns:1fr 1fr">
+      <div class="field"><label for="fYen">엔화</label><div class="amount-wrap"><input class="inp num" id="fYen" inputmode="numeric" placeholder="0" autocomplete="off"><span>엔</span></div></div>
+      <div class="field"><label for="fKrw">원화</label><div class="amount-wrap"><input class="inp num" id="fKrw" inputmode="numeric" placeholder="0" autocomplete="off"><span>원</span></div></div>
+    </div>
+    <p class="sub" style="margin:-8px 0 18px"><span id="rateHint"></span><button type="button" class="notice-link" id="recalc" hidden>환율로 다시 계산</button></p>
+    <div class="field"><span class="lbl">결제 수단</span><div class="chips" id="fCard"></div></div>
+    <div class="field"><span class="lbl">누구 몫</span><div class="seg" id="fShare"></div></div>
+    <p class="err" id="formErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="delBtn" hidden>삭제</button>
+      <button type="button" class="btn plain" id="cancelBtn">닫기</button>
+      <button type="submit" class="btn primary" id="saveBtn">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <form class="sheet" id="setForm" method="dialog" novalidate>
+    <div class="grab"></div>
+    <h2 class="display" id="setTitle">설정</h2>
+    <div class="field"><label for="sTitle">여행 이름</label><input class="inp" id="sTitle" maxlength="40"></div>
+    <div class="two">
+      <div class="field"><label for="sP0">첫 번째 사람</label><input class="inp" id="sP0" maxlength="12"></div>
+      <div class="field"><label for="sP1">두 번째 사람</label><input class="inp" id="sP1" maxlength="12"></div>
+    </div>
+    <div class="field"><label for="sRate">환율 (100엔당 원)</label><div class="amount-wrap"><input class="inp num" id="sRate" inputmode="decimal"><span>원</span></div></div>
+    <div class="field"><span class="lbl">카드 혜택 조건 (원, 없으면 비워 두기)</span><div id="sCards"></div></div>
+    <p class="err" id="setErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn plain" id="setCancel">닫기</button>
+      <button type="submit" class="btn primary" id="setSave">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "일본여행 가계부",
+  "short_name": "일본여행",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#1D1D1F",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
