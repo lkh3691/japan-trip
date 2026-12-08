@@ -37,6 +37,16 @@ const shareName = s => s === "p0" ? `${state.settings.people[0]} 개인` : s ===
 const state = { settings: DEFAULTS(), expenses: [], mode: "loading", day: "all", error: "" };
 let db = null;
 
+// 마지막으로 받은 값을 기억해 두고, 다음에 열 때 기본값 대신 바로 보여줘요
+const CKEY = `japan-trip-cache-${TRIP_ID}`;
+const cache = (() => { try { return JSON.parse(localStorage.getItem(CKEY)) || {}; } catch { return {}; } })();
+const remember = () => { try { localStorage.setItem(CKEY, JSON.stringify(cache)); } catch {} };
+if (cache.settings) state.settings = normalize(cache.settings);
+if (cache.expenses) state.expenses = cache.expenses;
+// 첫 방문이면 값을 받을 때까지 화면을 비워 둬요
+const reveal = () => document.body.classList.remove("booting");
+if (cache.settings || cache.expenses) reveal();
+
 function compute() {
   const s = { total:0, yen:0, share:{common:0, p0:0, p1:0}, byCard:{}, byCat:{} };
   for (const e of state.expenses) {
@@ -107,7 +117,7 @@ function render() {
     shown.forEach(e => (groups[e.date] ||= []).push(e));
     $("list").innerHTML = Object.keys(groups).sort().reverse().map(d =>
       `<section class="day"><div class="day-h"><h3>${dayLabel(d)}</h3><span class="num">${num(groups[d].reduce((a,e) => a + (Number(e.krw)||0), 0))}원</span></div><div class="items">${groups[d].map(rowHTML).join("")}</div></section>`).join("");
-    $("list").querySelectorAll(".item").forEach(b => b.onclick = () => { const e = state.expenses.find(x => x.id === b.dataset.id); if (e) openSheet(e); });
+    $("list").querySelectorAll(".item").forEach(b => b.onclick = () => { const e = state.expenses.find(x => x.id === b.dataset.id); if (e && state.mode !== "loading") openSheet(e); });
   }
   $("addBtn").hidden = state.mode === "loading";
 }
@@ -184,6 +194,7 @@ $("delBtn").onclick = () => {
 /* ---------- 설정 ---------- */
 const setDlg = $("settings");
 $("openSettings").onclick = () => {
+  if (state.mode === "loading") return;
   const s = state.settings;
   $("sTitle").value = s.title; $("sP0").value = s.people[0]; $("sP1").value = s.people[1]; $("sRate").value = s.rate;
   $("sCards").innerHTML = CARDS.filter(c => c.id !== "cash" && c.id !== "etc").map(c => { const v = s.cards[c.id];
@@ -227,7 +238,8 @@ function saveSettings(s) {
   state.settings = s; saveLocal(); render();
 }
 function goLocal() {
-  state.mode = "local";
+  reveal();
+  state.mode = "local"; state.settings = DEFAULTS(); state.expenses = [];
   try { const v = JSON.parse(localStorage.getItem(LKEY) || "null"); if (v) { state.settings = normalize(v.settings); state.expenses = v.expenses || []; } } catch {}
   render();
 }
@@ -241,8 +253,21 @@ async function init() {
   } catch { return goLocal(); }
   state.mode = "live"; render();
   const denied = () => { state.error = "불러오지 못했어요. Firestore 보안 규칙(기간 포함)을 확인하세요."; render(); };
-  onSnapshot(collection(db, `${base}/expenses`), snap => { state.expenses = snap.docs.map(x => ({id:x.id, ...x.data()})); render(); }, denied);
-  onSnapshot(doc(db, `${base}/meta/settings`), snap => { if (snap.exists()) state.settings = normalize(snap.data()); render(); }, denied);
+  // 서버 응답 전의 빈 결과는 무시해서, 0원이나 기본값이 잠깐 보이지 않게 해요
+  let gotSettings = false, gotExpenses = false;
+  const done = () => { if (gotSettings && gotExpenses) reveal(); render(); };
+  const meta = {includeMetadataChanges:true};
+  setTimeout(reveal, 5000);
+  onSnapshot(collection(db, `${base}/expenses`), meta, snap => {
+    if (snap.empty && snap.metadata.fromCache) return;
+    state.expenses = cache.expenses = snap.docs.map(x => ({id:x.id, ...x.data()}));
+    gotExpenses = true; remember(); done();
+  }, () => { reveal(); denied(); });
+  onSnapshot(doc(db, `${base}/meta/settings`), meta, snap => {
+    if (!snap.exists() && snap.metadata.fromCache) return;
+    if (snap.exists()) { state.settings = normalize(snap.data()); cache.settings = state.settings; remember(); }
+    gotSettings = true; done();
+  }, () => { reveal(); denied(); });
 }
 
 /* ---------- 엑셀 ---------- */
