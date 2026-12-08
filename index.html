@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="일본여행">
-<meta name="theme-color" content="#FFD1DC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#5C2638" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
 :root{
   --bg:#FFFFFF; --tile:#F5F5F7; --raised:#FFFFFF; --field:#F5F5F7; --ink:#1D1D1F; --ink-2:#86868B; --line:#E5E5EA;
@@ -266,15 +266,19 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
   .hero{color:#fff;background:linear-gradient(180deg,rgba(10,10,24,.72),rgba(10,10,24,.5) 45%,rgba(10,10,24,.85)),url("hero.jpg") center/cover #1c1b30;text-shadow:0 1px 6px rgba(0,0,0,.6)}
   .hero h2,.hero .sub,.hero .stat span{color:rgba(255,255,255,.82)!important}
 }
-.gnb{background:rgba(255,209,220,.9);color:#6b1f38}
-.gnb .icon-btn{color:#6b1f38}
-.gnb .icon-btn:hover{background:rgba(107,31,56,.1)}
-.status-tint{background:#FFD1DC}
+:root{--accent:#D4486A;--accent-soft:rgba(212,72,106,.11)}
+.gnb{background:rgba(255,255,255,.86);color:var(--ink)}
+.gnb .icon-btn{color:var(--accent)}
+.gnb .icon-btn:hover{background:var(--accent-soft)}
+.status-tint{background:#FFFFFF}
+.gnb-title::before{content:"🌸";margin-right:6px;font-size:16px}
+.fab{box-shadow:0 8px 30px rgba(212,72,106,.3)}
+.bar.over i{background:#F08A00} .sub .over{color:#C26E00}
 @media (prefers-color-scheme:dark){
-  .gnb{background:rgba(92,38,56,.9);color:#ffe3ea}
-  .gnb .icon-btn{color:#ffe3ea}
-  .gnb .icon-btn:hover{background:rgba(255,227,234,.14)}
-  .status-tint{background:#5C2638}
+  :root:not([data-theme="light"]){--accent:#E8668A;--accent-soft:rgba(232,102,138,.18)}
+  .gnb{background:rgba(0,0,0,.82)}
+  .status-tint{background:#000000}
+  .sub .over{color:#FF9F0A}
 }
 </style>
 </head>
