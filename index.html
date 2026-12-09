@@ -373,6 +373,7 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
       <div class="field"><label for="sP1">두 번째 사람</label><input class="inp" id="sP1" maxlength="12"></div>
     </div>
     <div class="field"><label for="sRate">환율 (100엔당 원)</label><div class="amount-wrap"><input class="inp num" id="sRate" inputmode="decimal"><span>원</span></div></div>
+    <div class="field"><label for="sUsd">달러 환율 (1달러당 원, 네이버페이머니카드 수수료용)</label><div class="amount-wrap"><input class="inp num" id="sUsd" inputmode="decimal"><span>원</span></div></div>
     <div class="field"><span class="lbl">카드 혜택 조건 (원, 없으면 비워 두기)</span><div id="sCards"></div></div>
     <p class="err" id="setErr" role="alert"></p>
     <div class="actions">
@@ -386,6 +387,6 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <!-- app.js가 실패해도 빈 화면에 갇히지 않게 -->
 <script>setTimeout(() => document.body.classList.remove("booting"), 5000);</script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

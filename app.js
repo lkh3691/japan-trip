@@ -17,11 +17,12 @@ const CARDS = [
   {id:"cash",       name:"현금",               min:null,   max:null,   benefit:""},
   {id:"etc",        name:"기타",               min:null,   max:null,   benefit:""}
 ];
-const DEFAULTS = () => ({ title:"일본여행", people:["동생","친구"], rate:930, cards: Object.fromEntries(CARDS.map(c => [c.id, {min:c.min, max:c.max, benefit:c.benefit}])) });
+const DEFAULTS = () => ({ title:"일본여행", people:["동생","친구"], rate:930, usd:1335, cards: Object.fromEntries(CARDS.map(c => [c.id, {min:c.min, max:c.max, benefit:c.benefit}])) });
 const normalize = v => { const d = DEFAULTS(); v = v || {}; return {
   title: v.title || d.title,
   people: Array.isArray(v.people) && v.people.length === 2 ? v.people : d.people,
   rate: Number(v.rate) > 0 ? Number(v.rate) : d.rate,
+  usd: Number(v.usd) > 0 ? Number(v.usd) : d.usd,
   cards: {...d.cards, ...(v.cards || {})}
 }; };
 
@@ -60,10 +61,17 @@ function compute() {
   return s;
 }
 
-function cardHTML(card, spent) {
+// 네이버페이머니카드 해외 결제 수수료: 건당 $0.5 + 국제브랜드 1.1%.
+// 환급되는 돈이라 10만원 한도 계산에만 더하고, 총 지출과 내역에는 넣지 않아요.
+const feeOf = e => e.card === "npay_money" && e.yen ? Math.round(e.krw * 0.011 + 0.5 * state.settings.usd) : 0;
+
+function cardHTML(card, paid) {
+  const fee = state.expenses.filter(e => e.card === card.id).reduce((a,e) => a + feeOf(e), 0);
+  const spent = paid + fee;
   const {min, max, benefit} = state.settings.cards[card.id];
   const head = `<div class="row"><span class="name">${esc(card.name)}${benefit ? `<span class="benefit">${esc(benefit)}</span>` : ""}</span><span class="spent num">${num(spent)}원</span></div>`;
   const goal = max || min;
+  const feeNote = fee ? `<div class="sub num" style="margin-top:2px">결제 ${num(paid)}원 + 수수료 ${num(fee)}원</div>` : "";
   // 한 번에 min원 이상 결제해야 하는 카드: 누적이 아니라 결제 건별로 판단
   if (card.perPayment && min) {
     const hits = state.expenses.filter(e => e.card === card.id && e.krw >= min).length;
@@ -78,7 +86,7 @@ function cardHTML(card, spent) {
   else { cls = "done"; msg = "조건 달성"; }
   range = min && max ? `${num(min)}~${num(max)}원` : max ? `${num(max)}원까지` : `${num(min)}원 이상`;
   const mark = min && max ? `<s style="left:${Math.min(100, min/max*100)}%"></s>` : "";
-  return `<li>${head}<div class="bar ${cls}" role="progressbar" aria-label="${esc(card.name)}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(spent,goal)}"><i style="width:${Math.min(100, spent/goal*100)}%"></i>${mark}</div><div class="sub"><span class="${cls}">${msg}</span><span class="num">${range}</span></div></li>`;
+  return `<li>${head}<div class="bar ${cls}" role="progressbar" aria-label="${esc(card.name)}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(spent,goal)}"><i style="width:${Math.min(100, spent/goal*100)}%"></i>${mark}</div><div class="sub"><span class="${cls}">${msg}</span><span class="num">${range}</span></div>${feeNote}</li>`;
 }
 
 function render() {
@@ -152,6 +160,8 @@ function paintSheet() {
   $("rateHint").textContent = `100엔 = ${draft.rate.toLocaleString("ko-KR")}원` + (draft.manual ? " · 원화 직접 입력" : "");
   const kakao = state.settings.cards.kakao_qr.min;
   if (draft.card === "kakao_qr" && kakao && draft.krw != null) $("rateHint").textContent += draft.krw >= kakao ? " · 카카오페이 조건 달성" : ` · 카카오페이 조건까지 ${num(kakao - draft.krw)}원 부족`;
+  const fee = feeOf(draft);
+  if (fee) $("rateHint").textContent += ` · 수수료 ${num(fee)}원 (한도에만 반영)`;
   $("recalc").hidden = !(draft.manual && draft.yen != null);
   $("delBtn").hidden = !editingId;
   $("delBtn").textContent = delArmed ? "정말 삭제" : "삭제";
@@ -196,7 +206,7 @@ const setDlg = $("settings");
 $("openSettings").onclick = () => {
   if (state.mode === "loading") return;
   const s = state.settings;
-  $("sTitle").value = s.title; $("sP0").value = s.people[0]; $("sP1").value = s.people[1]; $("sRate").value = s.rate;
+  $("sTitle").value = s.title; $("sP0").value = s.people[0]; $("sP1").value = s.people[1]; $("sRate").value = s.rate; $("sUsd").value = s.usd;
   $("sCards").innerHTML = CARDS.filter(c => c.id !== "cash" && c.id !== "etc").map(c => { const v = s.cards[c.id];
     return `<div class="set-card" data-id="${c.id}"><b>${esc(c.name)}</b><div class="three">
       <label>최소<input class="inp num" data-f="min" inputmode="numeric" value="${v.min ?? ""}"></label>
@@ -210,10 +220,12 @@ $("setForm").onsubmit = ev => {
   ev.preventDefault();
   const rate = parseFloat($("sRate").value);
   if (!(rate > 0)) return $("setErr").textContent = "환율을 숫자로 입력하세요.";
+  const usd = parseFloat($("sUsd").value);
+  if (!(usd > 0)) return $("setErr").textContent = "달러 환율을 숫자로 입력하세요.";
   const cards = {...state.settings.cards};
   const won = v => Number(v.replace(/[^\d]/g, "")) || null;
   $("sCards").querySelectorAll(".set-card").forEach(el => { const f = k => el.querySelector(`[data-f="${k}"]`).value; cards[el.dataset.id] = {min:won(f("min")), max:won(f("max")), benefit:f("benefit").trim()}; });
-  saveSettings(normalize({ title:$("sTitle").value.trim(), people:[$("sP0").value.trim() || "동생", $("sP1").value.trim() || "친구"], rate, cards }));
+  saveSettings(normalize({ title:$("sTitle").value.trim(), people:[$("sP0").value.trim() || "동생", $("sP1").value.trim() || "친구"], rate, usd, cards }));
   setDlg.close(); toast("저장했어요");
 };
 
